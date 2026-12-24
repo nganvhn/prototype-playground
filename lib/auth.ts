@@ -3,8 +3,11 @@ export const AUTH_COOKIE = "pg_auth"
 /** Paths reachable without the password (public prototypes and the login flow). */
 export const PUBLIC_PATHS = [/^\/login$/, /^\/api\/auth$/, /^\/p\//, /^\/api\/public\//, /^\/robots\.txt$/]
 
+/** The owner made the whole site public. Set to false to put it back behind SITE_PASSWORD. */
+export const SITE_IS_PUBLIC: boolean = true
+
 export function authEnabled() {
-  return process.env.NODE_ENV === "production" && process.env.PLAYGROUND_AUTH_DISABLED !== "1"
+  return !SITE_IS_PUBLIC && process.env.NODE_ENV === "production" && process.env.PLAYGROUND_AUTH_DISABLED !== "1"
 }
 
 /** The cookie stores a hash of the password, never the password itself. */
