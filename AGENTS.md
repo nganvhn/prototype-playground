@@ -42,7 +42,7 @@ components/gallery/            # homepage gallery
 lib/prototypes.ts              # typed access to the registry
 lib/registry.generated.ts      # AUTO-GENERATED: never edit
 lib/public-slugs.generated.ts  # AUTO-GENERATED: never edit
-proxy.ts                       # password gate + /p 404s (Next 16 name for middleware)
+proxy.ts                       # optional password gate + /p 404s (Next 16 name for middleware)
 public/thumbnails/             # <slug>-light.png, <slug>-dark.png, <slug>-og.png/.mp4
 scripts/generate-registry.ts   # scans prototypes → registry (runs before dev/build)
 scripts/capture-thumbnails.ts  # Playwright thumbnail + OG capture
@@ -197,9 +197,9 @@ Keep it current on every change. Sections:
 - A missing thumbnail shows "No preview yet"; it never breaks the build.
 
 ### Privacy
-- The whole site is behind a password in production (`SITE_PASSWORD` env var; `proxy.ts`). With no `SITE_PASSWORD` set, production stays locked (fail closed).
-- **Every prototype is private by default.** Only set `"public": true` when the owner explicitly asks for *that specific* prototype to be public. Never make one public on your own initiative, "for testing", or because it seems shareable.
-- Public prototypes are served at `/p/<slug>` (same component, no site chrome). Unknown or private slugs return a real **404**, never a login redirect, so private names don't leak.
+- **The whole site is public** (`SITE_IS_PUBLIC` in `lib/auth.ts`): once merged, every prototype, including `hidden` ones, and every API route can be opened by anyone. Never put private data in a prototype, and cap anything that costs money. Only the owner decides whether to flip this switch. When it is `false`, `proxy.ts` asks for `SITE_PASSWORD` in production, and with no password set the site stays locked (fail closed).
+- **The `public` flag stays `false` by default.** It controls the standalone `/p/<slug>` page, which stays open even when the site is locked. Only set `"public": true` when the owner explicitly asks for *that specific* prototype to be public. Never make one public on your own initiative, "for testing", or because it seems shareable.
+- Public prototypes are served at `/p/<slug>` (same component, no site chrome). Unknown or private slugs return a real **404**, never a login redirect, so private names don't leak while the site is locked.
 - If a public prototype calls API routes, put them under `app/api/public/<slug>/` (the only API path the gate lets through), and make sure they're safe to call anonymously (rate limits / input caps for anything that costs money).
 - **When making a prototype public, ALWAYS create og:image and og:video**: run `npm run thumbnails -- <slug>` after flipping the flag. It writes `<slug>-og.png` (1200×630) and `<slug>-og.mp4` (4s, needs `ffmpeg` on PATH). Check both, commit both, and verify the tags render absolute URLs: `curl -s <preview>/p/<slug> | grep og:`.
 
